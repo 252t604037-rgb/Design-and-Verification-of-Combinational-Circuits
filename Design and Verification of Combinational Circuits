@@ -1,0 +1,255 @@
+PROJECT 1: 16×1 Multiplexer Design Using 2×1 MUX
+Aim:
+To design a 16×1 Multiplexer using 2×1 Multiplexers in Verilog HDL and verify its operation using a testbench.
+Verilog Design Code:
+module mux2(
+    input a, b, s,
+    output y
+);
+assign y = s ? b : a;
+endmodule
+
+module mux16(
+    input [15:0] d,
+    input [3:0] sel,
+    output y
+);
+
+wire [7:0] w1;
+wire [3:0] w2;
+wire [1:0] w3;
+
+mux2 m1(d[0], d[1], sel[0], w1[0]);
+mux2 m2(d[2], d[3], sel[0], w1[1]);
+mux2 m3(d[4], d[5], sel[0], w1[2]);
+mux2 m4(d[6], d[7], sel[0], w1[3]);
+mux2 m5(d[8], d[9], sel[0], w1[4]);
+mux2 m6(d[10], d[11], sel[0], w1[5]);
+mux2 m7(d[12], d[13], sel[0], w1[6]);
+mux2 m8(d[14], d[15], sel[0], w1[7]);
+
+mux2 m9(w1[0], w1[1], sel[1], w2[0]);
+mux2 m10(w1[2], w1[3], sel[1], w2[1]);
+mux2 m11(w1[4], w1[5], sel[1], w2[2]);
+mux2 m12(w1[6], w1[7], sel[1], w2[3]);
+
+mux2 m13(w2[0], w2[1], sel[2], w3[0]);
+mux2 m14(w2[2], w2[3], sel[2], w3[1]);
+
+mux2 m15(w3[0], w3[1], sel[3], y);
+
+endmodule
+Testbench Code:
+module tb_mux16;
+
+reg [15:0] d;
+reg [3:0] sel;
+wire y;
+
+mux16 uut(d, sel, y);
+
+integer i;
+
+initial begin
+    d = 16'b1010101010101010;
+
+    for(i = 0; i < 16; i = i + 1) begin
+        sel = i;
+        #10;
+        $display("Select=%d Data=%b Output=%b",
+                  sel, d, y);
+    end
+
+    $finish;
+end
+
+endmodule
+Result:
+Thus, the 16×1 Multiplexer was successfully designed using 2×1 Multiplexers and verified using a Verilog testbench.
+PROJECT 2: 3:8 Decoder Design
+Aim:
+To design a 3:8 Decoder with an enable input using behavioral modeling in Verilog HDL and verify its operation using a testbench.
+Verilog Design Code:
+module decoder3to8(
+    input [2:0] a,
+    input en,
+    output reg [7:0] y
+);
+
+always @(*) begin
+    if(en) begin
+        case(a)
+            3'b000: y = 8'b00000001;
+            3'b001: y = 8'b00000010;
+            3'b010: y = 8'b00000100;
+            3'b011: y = 8'b00001000;
+            3'b100: y = 8'b00010000;
+            3'b101: y = 8'b00100000;
+            3'b110: y = 8'b01000000;
+            3'b111: y = 8'b10000000;
+            default: y = 8'b00000000;
+        endcase
+    end
+    else begin
+        y = 8'b00000000;
+    end
+end
+
+endmodule
+Testbench Code:
+module tb_decoder3to8;
+
+reg [2:0] a;
+reg en;
+wire [7:0] y;
+
+decoder3to8 uut(a, en, y);
+
+integer i;
+
+initial begin
+    en = 0;
+    a = 0;
+    #10;
+
+    en = 1;
+
+    for(i = 0; i < 8; i = i + 1) begin
+        a = i;
+        #10;
+        $display("Enable=%b Input=%b Output=%b",
+                  en, a, y);
+    end
+
+    en = 0;
+    #10;
+
+    $display("Enable=%b Input=%b Output=%b",
+              en, a, y);
+
+    $finish;
+end
+
+endmodule
+Truth Table:
+Enable Input Output
+0 XXX 00000000
+1 000 00000001
+1 001 00000010
+1 010 00000100
+1 011 00001000
+1 100 00010000
+1 101 00100000
+1 110 01000000
+1 111 10000000
+Result:Thus, the 3:8 Decoder with enable input was successfully designed using behavioral modeling and verified using a Verilog testbench.
+PROJECT 3: 4-bit ALU Design
+Aim:
+To design a 4-bit Arithmetic Logic Unit (ALU) using Verilog HDL and perform different arithmetic and logical operations using a case statement.
+Operations:
+Addition
+Subtraction
+Bitwise AND
+Bitwise OR
+Bitwise XOR
+Bitwise NOT
+Left Shift
+Right Shift
+module alu4bit(
+    input [3:0] a,
+    input [3:0] b,
+    input [2:0] sel,
+    output reg [3:0] y
+);
+
+always @(*) begin
+    case(sel)
+
+        3'b000: y = a + b;
+        3'b001: y = a - b;
+        3'b010: y = a & b;
+        3'b011: y = a | b;
+        3'b100: y = a ^ b;
+        3'b101: y = ~a;
+        3'b110: y = a << 1;
+        3'b111: y = a >> 1;
+
+        default: y = 4'b0000;
+
+    endcase
+end
+
+endmodule
+Testbench Code:
+module tb_alu4bit;
+
+reg [3:0] a, b;
+reg [2:0] sel;
+wire [3:0] y;
+
+alu4bit uut(a, b, sel, y);
+
+initial begin
+
+    a = 4'b0101;
+    b = 4'b0011;
+
+    sel = 3'b000;
+    #10;
+    $display("Addition: %b", y);
+
+    sel = 3'b001;
+    #10;
+    $display("Subtraction: %b", y);
+
+    sel = 3'b010;
+    #10;
+    $display("AND: %b", y);
+
+    sel = 3'b011;
+    #10;
+    $display("OR: %b", y);
+
+    sel = 3'b100;
+    #10;
+    $display("XOR: %b", y);
+
+    sel = 3'b101;
+    #10;
+    $display("NOT: %b", y);
+
+    sel = 3'b110;
+    #10;
+    $display("Left Shift: %b", y);
+
+    sel = 3'b111;
+    #10;
+    $display("Right Shift: %b", y);
+
+    $finish;
+
+end
+
+endmodule
+Operation Table:
+Select Operation
+000 Addition
+001 Subtraction
+010 AND
+011 OR
+100 XOR
+101 NOT
+110 Left Shift
+111 Right Shift
+Result:
+Thus, the 4-bit ALU was successfully designed using Verilog HDL with a case statement and verified using a testbench.
+ Block Diagram
+Include the following block diagrams in your project:
+Project 1: 16×1 Multiplexer using 2×1 Multiplexers.
+Project 2: 3:8 Decoder with Enable.
+Project 3: 4-bit ALU.
+Simulation
+Run the Verilog design and testbench in a simulator such as ModelSim or Vivado.
+Capture the simulation output and waveform screenshots.
+ Conclusion
+The three combinational circuits were successfully designed and verified using Verilog HDL. The testbenches were developed to check the functionality of each circuit.
